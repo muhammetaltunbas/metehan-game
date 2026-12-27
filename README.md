@@ -22,6 +22,8 @@ Kurulum ve internet gerekmez. Projeyi indirip `index.html` dosyasına çift tık
 
 Telefon ve tablette yön, zıplama, saklanma ve (alınınca) kılıç tuşları ekranda görünür. Telefonu yan çevirmek gerekir.
 
+Ana ekrandaki **Tam ekran** düğmesi Android'de oyunu tam ekran yapar. iPhone'da tarayıcının Paylaş menüsünden **Ana Ekrana Ekle** seçilip oyun oradan açılır.
+
 ## Bölümler
 
 | 1. Dünya: Arkadaşlarını kurtar | 2. Dünya: Okul eşyalarını geri al |
@@ -60,6 +62,7 @@ Yedek dosyaları oyuncu bilgisi içerdiği için `.gitignore` ile depo dışınd
 | `index.html` | Sayfa ve yeni oyuncu formu |
 | `oyun.js` | Oyunun tamamı: bölümler, sorular, fizik, çizim, kayıt |
 | `ayarlar.js` | Kolayca değiştirilebilen ayarlar |
+| `manifest.json` | Ana ekrana eklenince kullanılan ad, simge ve tam ekran ayarı |
 | `resimler/` | Metehan'ın çizimlerinden hazırlanan görseller |
 
 Saf HTML, Canvas ve JavaScript ile yazıldı; dış kütüphane ve derleme adımı yoktur.

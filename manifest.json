@@ -1,0 +1,11 @@
+{
+  "name": "Kaplumbağa Metehan",
+  "short_name": "Kaplumbağa",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#12324a",
+  "theme_color": "#12324a",
+  "icons": [{ "src": "resimler/simge.png", "sizes": "512x512", "type": "image/png" }]
+}

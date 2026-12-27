@@ -958,9 +958,19 @@ function ciz() {
     }
   }
   if (dokunmatik && durum === "baslik") dugme(kayit.ses ? "🔊" : "🔇", W - 80, 474, 60, 50, "rgba(0,0,0,.35)", () => { kayit.ses = !kayit.ses; kaydet(); }, 26);
-  else if (!kayit.ses) emoji("🔇", dokunmatik && durum === "oyun" ? W - 150 : W - 30, dokunmatik && durum === "oyun" ? 37 : durum === "profil" ? 30 : H - 26, 26);
+  if (dokunmatik && durum === "baslik" && !uygulama) { dugme(document.fullscreenElement || document.webkitFullscreenElement ? "Küçült" : "⛶ Tam ekran", 20, 474, 150, 50, "rgba(0,0,0,.35)", tamEkran, 19); dugmeler.at(-1).tikla = true; }
+  if (!kayit.ses && !(dokunmatik && durum === "baslik")) emoji("🔇", dokunmatik && durum === "oyun" ? W - 150 : W - 30, dokunmatik && durum === "oyun" ? 37 : durum === "profil" ? 30 : H - 26, 26);
   if (dokunmatik && durum === "oyun") ekranTuslariCiz();
   if (onay) onayCiz();
+}
+// Tam ekran: Android'de düğmeyle, izin vermeyen iPhone'da ana ekrana ekleyerek
+const uygulama = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches && !document.fullscreenElement;
+async function tamEkran() {
+  const k = document.documentElement, ac = k.requestFullscreen || k.webkitRequestFullscreen;
+  if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  try { if (!ac) throw 0; await ac.call(k, { navigationUI: "hide" }); }
+  catch (e) { alert("Bu telefonda tam ekran için:\n1. Tarayıcıda Paylaş düğmesine dokun\n2. \"Ana Ekrana Ekle\"yi seç\n3. Oyunu ana ekrandaki kaplumbağadan aç"); return; }
+  try { await screen.orientation.lock("landscape"); } catch (e) {} // desteklenmiyorsa telefon elle çevrilir
 }
 // Telefon ve tablet için ekran tuşları
 const EKRAN_TUS = [{ k: "sol", x: 62 }, { k: "sag", x: 176 }, { k: "kilic", x: 670 }, { k: "asagi", x: 784 }, { k: "yukari", x: 898 }], TUS_Y = 484, TUS_R = 48;
@@ -1031,7 +1041,7 @@ addEventListener("pointerdown", e => {
   bekleyen = null; if (!el("isimKutu").hidden) return;
   if (e.pointerType === "touch") dokunmatik = true;
   const d = bul(e);
-  if (d) { if (e.pointerType === "touch" && durum === "profil") bekleyen = d; else d.is(); return; } // dosya seçme ve isim kutusu telefonda ancak "click" ile güvenle açılır
+  if (d) { if (e.pointerType === "touch" && (durum === "profil" || d.tikla)) bekleyen = d; else d.is(); return; } // dosya seçme, isim kutusu ve tam ekran telefonda ancak "click" ile güvenle açılır
   if (e.pointerType !== "touch" || durum !== "oyun" || onay) return;
   const k = ekranTusu(e); if (!k) return;
   parmak.set(e.pointerId, k); parmakIsle();
