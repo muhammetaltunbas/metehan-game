@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kaplumbağa Metehan</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="resimler/simge.png">
@@ -13,10 +13,10 @@
 <meta name="theme-color" content="#12324a">
 <style>
 html,body{margin:0;height:100%;background:#12324a;overflow:hidden}
-body{display:flex;align-items:center;justify-content:center}
+#sahne{position:fixed;overflow:hidden;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center}
 body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #isim{-webkit-user-select:text;user-select:text}
-canvas{display:block}
+canvas{display:block;flex:none}
 #cevir{display:none;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;font:800 22px "Arial Rounded MT Bold","Trebuchet MS",sans-serif;pointer-events:none}
 @media (pointer:coarse) and (orientation:portrait){#cevir{display:block}}
 [hidden]{display:none!important}
@@ -25,10 +25,11 @@ canvas{display:block}
 #isimKutu input{font:inherit;font-size:30px;text-align:center;padding:10px;border:4px solid #ffd43b;border-radius:16px;color:inherit;width:320px}
 #isimKutu button{font:inherit;color:#fff;background:#2f9e44;border:0;border-radius:16px;padding:14px 28px;cursor:pointer}
 #isimKutu #isimVazgec{background:#868e96}
+@media (max-height:500px){#isimKutu{align-items:flex-start;padding-top:6px}#isimKutu>div{padding:10px 24px;gap:8px;border-radius:20px;font-size:18px}#isimKutu input{font-size:22px;padding:5px}#isimKutu button{padding:8px 24px}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Kaplumbağa Metehan matematik oyunu"></canvas>
+<div id="sahne"><canvas id="c" aria-label="Kaplumbağa Metehan matematik oyunu"></canvas></div>
 <div id="cevir">📱 Oynamak için telefonu yan çevir</div>
 <form id="isimKutu" hidden autocomplete="off"><div>
 <label for="isim">Yeni oyuncunun adı ne?</label>
@@ -36,7 +37,7 @@ canvas{display:block}
 <span><button type="button" id="isimVazgec">Vazgeç</button> <button type="submit">Başla!</button></span>
 </div></form>
 <input type="file" id="dosya" accept=".json,application/json" hidden>
-<script src="ayarlar.js"></script>
-<script src="oyun.js"></script>
+<script src="ayarlar.js?v=3"></script>
+<script src="oyun.js?v=3"></script>
 </body>
 </html>

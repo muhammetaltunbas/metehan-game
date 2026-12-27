@@ -3,12 +3,12 @@ const W = 960, H = 540, ZEMIN = 430;
 const cv = document.getElementById("c"), g = cv.getContext("2d");
 let olcek = 1;
 function boyutla() {
-  const k = Math.min(innerWidth / W, innerHeight / H), d = devicePixelRatio || 1;
+  const s = document.getElementById("sahne"), k = Math.min(s.clientWidth / W, s.clientHeight / H), d = devicePixelRatio || 1;
   cv.style.width = W * k + "px"; cv.style.height = H * k + "px";
   cv.width = Math.round(W * k * d); cv.height = Math.round(H * k * d);
   olcek = cv.width / W;
 }
-addEventListener("resize", boyutla); boyutla();
+addEventListener("resize", boyutla); new ResizeObserver(boyutla).observe(document.getElementById("sahne")); boyutla(); // sahne: çentik ve tarayıcı çubukları dışında kalan alan
 
 // ---------- Bölümler ----------
 // d: düz yol, b: çukur, h: ortası platformlu çukur, p: platformlar, m: canavar, M: 2 soruluk canavar, B: dev canavar
@@ -113,6 +113,10 @@ function geriAl() {
 }
 function yedekVerisi() { return { oyun: "kaplumbaga", tarih: new Date().toISOString(), liste: prof.liste.map(p => ({ ...p, kayit: duzelt(oku(kayitAdi(p.id))) })) }; }
 function yedekle() {
+  if (dokunmatik && navigator.canShare) { // telefonda paylaşım menüsü: "Dosyalara Kaydet"
+    const f = new File([JSON.stringify(yedekVerisi(), null, 1)], `kaplumbaga-yedek-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+    if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).then(() => profMesaj = "Yedek paylaşıldı.", () => profMesaj = "Yedekleme tamamlanmadı."); return; }
+  }
   const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify(yedekVerisi(), null, 1)], { type: "application/json" }));
   a.href = u; a.download = `kaplumbaga-yedek-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); profMesaj = "Yedek dosyası indirildi.";
 }
@@ -1041,7 +1045,7 @@ addEventListener("pointerdown", e => {
   bekleyen = null; if (!el("isimKutu").hidden) return;
   if (e.pointerType === "touch") dokunmatik = true;
   const d = bul(e);
-  if (d) { if (e.pointerType === "touch" && (durum === "profil" || d.tikla)) bekleyen = d; else d.is(); return; } // dosya seçme, isim kutusu ve tam ekran telefonda ancak "click" ile güvenle açılır
+  if (d) { if (e.pointerType === "touch" && (durum === "profil" || d.tikla)) bekleyen = d; else d.is(); return; } // dosya seçme, isim kutusu ve tam ekran telefonda ancak parmak kalkınca açılabilir
   if (e.pointerType !== "touch" || durum !== "oyun" || onay) return;
   const k = ekranTusu(e); if (!k) return;
   parmak.set(e.pointerId, k); parmakIsle();
@@ -1053,10 +1057,12 @@ addEventListener("pointermove", e => { // parmak kaldırılmadan sol ile sağ ar
   parmakIsle();
 });
 for (const ad of ["pointerup", "pointercancel"]) addEventListener(ad, e => { if (parmak.delete(e.pointerId)) parmakIsle(); });
-addEventListener("click", () => {
-  if (kayit.ses) try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume(); } catch (e) {} // telefonda ses ilk dokunuşla açılır
-  const d = bekleyen; bekleyen = null; if (d) d.is();
-});
+const sesAc = () => { if (kayit.ses) try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume(); } catch (e) {} }; // telefonda ses ilk dokunuşla açılır
+addEventListener("click", sesAc);
+addEventListener("touchend", e => { // iPhone canvas'ta her zaman "click" göndermez, touchend hep gelir
+  sesAc(); const d = bekleyen; bekleyen = null; if (d) { e.preventDefault(); d.is(); }
+}, { passive: false });
+el("isim").addEventListener("blur", () => scrollTo(0, 0)); // klavye kapanınca kayan sayfayı yerine al
 addEventListener("contextmenu", e => { if (dokunmatik && e.target === cv) e.preventDefault(); });
 cv.addEventListener("pointermove", e => { cv.style.cursor = bul(e) ? "pointer" : "default"; });
 
