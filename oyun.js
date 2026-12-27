@@ -152,7 +152,7 @@ function malSec(i, j) {
   dukSec = [i, j]; const m = DUKKAN[i].mal[j];
   if (!bende(i, j)) {
     if (kayit.cilek < m.f) { dukMesaj = `${m.f - kayit.cilek} çilek daha toplamalısın!`; ses.yanlis(); return; }
-    kayit.cilek -= m.f; kayit.alinan.push(i + "-" + j); dukMesaj = i === 3 ? "Kılıç senin! Oyunda X ile savur!" : "Çok yakıştı!"; ses.dogru();
+    kayit.cilek -= m.f; kayit.alinan.push(i + "-" + j); dukMesaj = i === 3 ? (dokunmatik ? "Kılıç senin! Oyunda ⚔️ tuşuyla savur!" : "Kılıç senin! Oyunda X ile savur!") : "Çok yakıştı!"; ses.dogru();
   } else { dukMesaj = "Çok yakıştı!"; ses.topla(); }
   kayit.takili[i] = j; kaydet();
 }
@@ -283,6 +283,7 @@ function soruUret(bolum) {
 let durum = "baslik", zaman = 0, no = 0, dunya = null, o = null, kam = 0;
 let soru = null, canavar = null, saldiri = 0, sarsinti = 0, mesaj = "", mesajSure = 0;
 let parca = [], iz = [], yanlisSayi = 0, cilek = 0, bitis = 0, haritaSec = 0, dugmeler = [], sayfa = 0, hedefBolum = 5;
+let dokunmatik = matchMedia("(pointer: coarse)").matches; // telefon ve tablette ekran tuşları görünür
 const tus = {}, HIZLI = [8, 10, 12, 16]; // bu kadar saniyede cevap = hız bonusu
 const ekle = n => { cilek += o.yoldas === 4 ? n * 2 : n; };
 
@@ -504,7 +505,7 @@ function guncelle(dt) {
     if (k.bas !== undefined) { k.x += k.yon * k.hiz * dt; if (k.x < k.bas) k.yon = 1; if (k.x > k.son) k.yon = -1; }
     if (k.gen) k.y = k.orta + Math.sin(zaman * (k.sh || k.hiz) + k.faz) * k.gen;
     const fark = o.x + o.w / 2 - k.x, yakin = k.gen ? Math.abs(o.y + 28 - k.y) < 40 : o.y + o.h > k.y - 5 && o.y < k.y + 19;
-    if (!k.uyari && Math.abs(fark) < 330) { k.uyari = true; if (k === dunya.kirpiler[0]) soyle(su ? (BOLUMLER[no].uzay ? "Ok tuşlarıyla uç! UFO'lara çarpma!" : "Deniz canlılarına çarpma!") : `${k.bal ? "Balkabağının" : BOLUMLER[no].yuru ? "Dinozorun" : "Kirpinin"} üstünden zıpla ya da ⬇ ile saklan!`); }
+    if (!k.uyari && Math.abs(fark) < 330) { k.uyari = true; if (k === dunya.kirpiler[0]) soyle(su ? (BOLUMLER[no].uzay ? (dokunmatik ? "Yön tuşlarıyla uç!" : "Ok tuşlarıyla uç!") + " UFO'lara çarpma!" : "Deniz canlılarına çarpma!") : `${k.bal ? "Balkabağının" : BOLUMLER[no].yuru ? "Dinozorun" : "Kirpinin"} üstünden zıpla ya da ⬇ ile saklan!`); }
     if (o.savur > 0 && !k.cek && !k.kaya && -fark * o.yon > -20 && -fark * o.yon < 105 && Math.abs(o.y + 28 - k.y) < 60) { k.sil = true; ekle(2); ses.topla(); patlat(k.x, k.y, 16, ["#ffd43b", "#fff", "#ff922b"]); continue; }
     if (o.korun <= 0 && o.kabukSure <= 0 && !bitis && Math.abs(fark) < 40 && yakin) {
       carpti(fark < 0 ? -1 : 1, su);
@@ -755,7 +756,7 @@ function soruCiz() {
   });
   const kal = 1 - s.sure / HIZLI[kayit.zorluk]; // hız bonusu çubuğu
   if (durum === "soru" && !s.denendi && kal > 0) { emoji("⚡", 212, 277, 15); kutu(226, 273, 512 * kal, 7, 3, "#fab005"); }
-  if (o.yoldas === 3 && o.tilki > 0 && !s.dogru) dugme(`🦊 T: ${o.tilki}`, 676, 30, 90, 34, "#e8590c", tilkiSil, 17);
+  if (o.yoldas === 3 && o.tilki > 0 && !s.dogru) dugme(dokunmatik ? `🦊 ${o.tilki}` : `🦊 T: ${o.tilki}`, 676, 30, 90, 34, "#e8590c", tilkiSil, 17);
   if (s.acik && !s.dogru) { // ikinci yanlış: adım adım çözüm
     const { satir, izgara } = s.acik, x0 = izgara ? 545 : W / 2, gen = izgara ? 420 : 560; kutu(180, 294, 600, 96, 22, "#fff3bf");
     satir.forEach((t, i) => yazi(t, x0, 342 + (i - (satir.length - 1) / 2) * 28, sigdir(t, gen, 24), i === satir.length - 1 ? "#d9480f" : "#1c4966"));
@@ -793,10 +794,10 @@ function yoldasCiz() {
   AYARLAR.arkadaslar.forEach((a, i) => {
     const x = 40 + i * 178, y = 130; if (kayit.yoldas === i) kutu(x - 7, y - 7, 182, 284, 29, "#ffd43b");
     kutu(x, y, 168, 270, 24, "#fffdf5"); emoji(a.resim, x + 84, y + 62, 74); yazi(a.isim, x + 84, y + 128, 25, "#1c4966"); yazi(GUC[i].ad, x + 84, y + 164, 20, "#e8590c");
-    GUC[i].ac.forEach((t, k) => yazi(t, x + 84, y + 200 + k * 22, 15, "#495057")); yazi(String(i + 1), x + 18, y + 20, 16, "#adb5bd");
+    GUC[i].ac.forEach((t, k) => yazi(dokunmatik ? t.replace("T tuşu", "🦊 düğmesi") : t, x + 84, y + 200 + k * 22, 15, "#495057")); yazi(String(i + 1), x + 18, y + 20, 16, "#adb5bd");
     dugmeler.push({ x, y, w: 168, h: 270, is: () => yoldasSec(i) });
   });
-  dugme("Geri", 30, 468, 120, 50, "#1c7ed6", haritayaGit, 22); yazi("Seç ve ENTER'a bas", W / 2, 493, 23, "#fff", "center", "#1c4966");
+  dugme("Geri", 30, 468, 120, 50, "#1c7ed6", haritayaGit, 22); yazi(dokunmatik ? "Bir arkadaşına dokun" : "Seç ve ENTER'a bas", W / 2, 493, 23, "#fff", "center", "#1c4966");
 }
 function karneCiz() {
   arkaplan(BOLUMLER[0], 300); kutu(60, 24, 840, 430, 28, "#fffdf5"); yazi(`${aktif().isim} - Karne`, W / 2, 62, 34, "#1c4966");
@@ -902,7 +903,7 @@ function ciz() {
     dugme("▶  OYNA", 350, 304, 260, 80, "#e03131", haritayaGit, 38);
     dugme("🍓 Dükkân", 285, 402, 122, 48, "#1c7ed6", dukkanaGit, 18); dugme("📋 Karne", 415, 402, 106, 48, "#1c7ed6", () => durum = "karne", 18); dugme(`${AYARLAR.arkadaslar[1].resim} Antrenman`, 529, 402, 146, 48, "#2f9e44", antrenman, 18);
     dugme("👥 Oyuncu değiştir", 14, 10, 190, 38, "#862e9c", () => profileGit(), 17); dugme("🎮 2 Kişilik", W - 164, 10, 150, 38, "#e8590c", ikiliGit, 18);
-    yazi("⬅ ➡ yürü     BOŞLUK zıpla     ⬇ saklan     1 2 3 cevapla" + (kilicVar() ? "     X kılıç" : "") + "     M ses", W / 2, 490, 21, "#fff", "center", "#2b6420");
+    yazi(dokunmatik ? "◀ ▶ yürü     ▲ zıpla     ▼ saklan     Cevaba dokun" : "⬅ ➡ yürü     BOŞLUK zıpla     ⬇ saklan     1 2 3 cevapla" + (kilicVar() ? "     X kılıç" : "") + "     M ses", W / 2, 490, 21, "#fff", "center", "#2b6420");
   } else if (durum === "dukkan") dukkanCiz();
   else if (durum === "karne") karneCiz();
   else if (durum === "profil") profilCiz();
@@ -922,7 +923,7 @@ function ciz() {
     }
     dugme(sayfa ? "◀ 1. Dünya" : "2. Dünya ▶", W - 190, 34, 160, 50, "#862e9c", () => { sayfa = 1 - sayfa; haritaSec = Math.min(sayfa * 5, kayit.acik); }, 22);
     dugme("Geri", 30, 468, 120, 50, "#1c7ed6", basligaGit, 22); dugme("🍓 Dükkân", W - 200, 468, 170, 50, "#1c7ed6", dukkanaGit, 22);
-    const alt = sayfa && kayit.acik < 5 ? "Önce 1. Dünya'yı bitir!" : ikili ? `🎮 ${kahraman()}: bölüm seçin!` : "Bir bölüme tıkla ya da ENTER'a bas";
+    const alt = sayfa && kayit.acik < 5 ? "Önce 1. Dünya'yı bitir!" : ikili ? `🎮 ${kahraman()}: bölüm seçin!` : dokunmatik ? "Bir bölüme dokun" : "Bir bölüme tıkla ya da ENTER'a bas";
     yazi(alt, W / 2 - 20, 493, sigdir(alt, 560, 21), "#fff", "center", "#1c4966");
   } else if (durum === "final") {
     arkaplan(BOLUMLER[0], 0); g.fillStyle = BOLUMLER[0].cim; g.fillRect(0, ZEMIN, W, H);
@@ -956,8 +957,24 @@ function ciz() {
       yazi(`🍓 ${cilek} çilek topladın`, W / 2, 332, 26, "#1c4966"); yazi(`Dükkân için toplam ${kayit.cilek} çileğin var`, W / 2, 357, 17, "#868e96"); dugme(no === 4 || no === 9 ? "Kutlama!" : "Devam ▶", 360, 376, 240, 58, "#e03131", devam, 28); }
     }
   }
-  if (!kayit.ses) emoji("🔇", W - 30, durum === "profil" ? 30 : H - 26, 26);
+  if (dokunmatik && durum === "baslik") dugme(kayit.ses ? "🔊" : "🔇", W - 80, 474, 60, 50, "rgba(0,0,0,.35)", () => { kayit.ses = !kayit.ses; kaydet(); }, 26);
+  else if (!kayit.ses) emoji("🔇", dokunmatik && durum === "oyun" ? W - 150 : W - 30, dokunmatik && durum === "oyun" ? 37 : durum === "profil" ? 30 : H - 26, 26);
+  if (dokunmatik && durum === "oyun") ekranTuslariCiz();
   if (onay) onayCiz();
+}
+// Telefon ve tablet için ekran tuşları
+const EKRAN_TUS = [{ k: "sol", x: 62 }, { k: "sag", x: 176 }, { k: "kilic", x: 670 }, { k: "asagi", x: 784 }, { k: "yukari", x: 898 }], TUS_Y = 484, TUS_R = 48;
+const parmak = new Map(); // parmak kimliği -> bastığı tuş
+const gorunenTuslar = () => EKRAN_TUS.filter(t => t.k !== "kilic" || kilicVar());
+function ekranTuslariCiz() {
+  const basili = [...parmak.values()];
+  for (const { k, x } of gorunenTuslar()) {
+    oval(x, TUS_Y, TUS_R, TUS_R, basili.includes(k) ? "rgba(255,212,59,.85)" : "rgba(0,0,0,.4)");
+    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.stroke();
+    if (k === "kilic") { if (hazir(KILIC)) g.drawImage(KILIC, x - 12, TUS_Y - 37, 24, 74); else emoji("⚔️", x, TUS_Y, 40); continue; }
+    g.save(); g.translate(x, TUS_Y); g.rotate({ sag: 0, asagi: 1, sol: 2, yukari: 3 }[k] * Math.PI / 2);
+    g.beginPath(); g.moveTo(24, 0); g.lineTo(-14, -22); g.lineTo(-14, 22); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.restore();
+  }
 }
 function haritayaGit() { if (ikili) oyuncuYukle(0); durum = "harita"; haritaSec = Math.min(kayit.acik, BOLUMLER.length - 1); sayfa = haritaSec > 4 ? 1 : 0; soru = null; saldiri = 0; mesajSure = 0; }
 function devam() { if (no === 4 || no === 9) { durum = "final"; parca = []; ses.kazan(); } else haritayaGit(); }
@@ -969,7 +986,7 @@ addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (onay) { if (e.code === "Escape") onay = null; e.preventDefault(); return; }
   if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
-  if (TUS[e.code]) tus[TUS[e.code]] = true;
+  if (TUS[e.code]) { tus[TUS[e.code]] = true; dokunmatik = false; } // klavye varsa ekran tuşlarına gerek yok
   if (e.repeat) return;
   const yon = e.code === "ArrowRight" ? 1 : e.code === "ArrowLeft" ? -1 : 0, giris = e.code === "Enter" || e.code === "NumpadEnter";
   if (e.code === "KeyM") { kayit.ses = !kayit.ses; kaydet(); return; }
@@ -1000,9 +1017,37 @@ addEventListener("keydown", e => {
   else if (durum === "final" && giris) haritayaGit();
 });
 addEventListener("keyup", e => { if (TUS[e.code]) tus[TUS[e.code]] = false; });
-addEventListener("blur", () => { for (const k in tus) tus[k] = false; });
-const bul = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; return dugmeler.findLast(d => x > d.x && x < d.x + d.w && y > d.y && y < d.y + d.h); };
-cv.addEventListener("pointerdown", e => { const d = bul(e); if (d) d.is(); });
+addEventListener("blur", () => { for (const k in tus) tus[k] = false; parmak.clear(); });
+const yer = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+const bul = e => { const [x, y] = yer(e); return dugmeler.findLast(d => x > d.x && x < d.x + d.w && y > d.y && y < d.y + d.h); };
+const ekranTusu = e => { // parmağa en yakın ekran tuşu; kenardaki boşluğa basmak da sayılır
+  const [x, y] = yer(e); if (y < TUS_Y - TUS_R - 24) return null;
+  const t = gorunenTuslar().reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+  return Math.abs(t.x - x) < 75 || x < t.x && t.k === "sol" || x > t.x && t.k === "yukari" ? t.k : null;
+};
+const parmakIsle = () => { const b = [...parmak.values()]; for (const k of ["sol", "sag", "asagi", "yukari"]) tus[k] = durum === "oyun" && b.includes(k); };
+let bekleyen = null;
+addEventListener("pointerdown", e => {
+  bekleyen = null; if (!el("isimKutu").hidden) return;
+  if (e.pointerType === "touch") dokunmatik = true;
+  const d = bul(e);
+  if (d) { if (e.pointerType === "touch" && durum === "profil") bekleyen = d; else d.is(); return; } // dosya seçme ve isim kutusu telefonda ancak "click" ile güvenle açılır
+  if (e.pointerType !== "touch" || durum !== "oyun" || onay) return;
+  const k = ekranTusu(e); if (!k) return;
+  parmak.set(e.pointerId, k); parmakIsle();
+  if (k === "yukari") o.tampon = 0.13; else if (k === "kilic") savur();
+});
+addEventListener("pointermove", e => { // parmak kaldırılmadan sol ile sağ arasında kayabilir
+  const k = parmak.get(e.pointerId); if (!k) return;
+  if (k === "sol" || k === "sag") parmak.set(e.pointerId, yer(e)[0] < (EKRAN_TUS[0].x + EKRAN_TUS[1].x) / 2 ? "sol" : "sag");
+  parmakIsle();
+});
+for (const ad of ["pointerup", "pointercancel"]) addEventListener(ad, e => { if (parmak.delete(e.pointerId)) parmakIsle(); });
+addEventListener("click", () => {
+  if (kayit.ses) try { ac = ac || new AudioContext(); if (ac.state !== "running") ac.resume(); } catch (e) {} // telefonda ses ilk dokunuşla açılır
+  const d = bekleyen; bekleyen = null; if (d) d.is();
+});
+addEventListener("contextmenu", e => { if (dokunmatik && e.target === cv) e.preventDefault(); });
 cv.addEventListener("pointermove", e => { cv.style.cursor = bul(e) ? "pointer" : "default"; });
 
 // ---------- Döngü ----------

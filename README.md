@@ -20,6 +20,8 @@ Kurulum ve internet gerekmez. Projeyi indirip `index.html` dosyasına çift tık
 | M | Sesi açar, kapatır |
 | Esc | Haritaya veya önceki ekrana döner |
 
+Telefon ve tablette yön, zıplama, saklanma ve (alınınca) kılıç tuşları ekranda görünür. Telefonu yan çevirmek gerekir.
+
 ## Bölümler
 
 | 1. Dünya: Arkadaşlarını kurtar | 2. Dünya: Okul eşyalarını geri al |

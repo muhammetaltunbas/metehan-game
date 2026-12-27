@@ -7,7 +7,11 @@
 <style>
 html,body{margin:0;height:100%;background:#12324a;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
-canvas{display:block;touch-action:none}
+body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#isim{-webkit-user-select:text;user-select:text}
+canvas{display:block}
+#cevir{display:none;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;font:800 22px "Arial Rounded MT Bold","Trebuchet MS",sans-serif;pointer-events:none}
+@media (pointer:coarse) and (orientation:portrait){#cevir{display:block}}
 [hidden]{display:none!important}
 #isimKutu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 22px "Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:#1c4966}
 #isimKutu>div{background:#fffdf5;border-radius:28px;padding:32px 40px;display:grid;gap:20px;text-align:center}
@@ -18,6 +22,7 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <canvas id="c" aria-label="Kaplumbağa Metehan matematik oyunu"></canvas>
+<div id="cevir">📱 Oynamak için telefonu yan çevir</div>
 <form id="isimKutu" hidden autocomplete="off"><div>
 <label for="isim">Yeni oyuncunun adı ne?</label>
 <input id="isim" maxlength="12" spellcheck="false">
