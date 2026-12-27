@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaplumbağa Metehan</title>
+<style>
+html,body{margin:0;height:100%;background:#12324a;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;touch-action:none}
+[hidden]{display:none!important}
+#isimKutu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 22px "Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:#1c4966}
+#isimKutu>div{background:#fffdf5;border-radius:28px;padding:32px 40px;display:grid;gap:20px;text-align:center}
+#isimKutu input{font:inherit;font-size:30px;text-align:center;padding:10px;border:4px solid #ffd43b;border-radius:16px;color:inherit;width:320px}
+#isimKutu button{font:inherit;color:#fff;background:#2f9e44;border:0;border-radius:16px;padding:14px 28px;cursor:pointer}
+#isimKutu #isimVazgec{background:#868e96}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Kaplumbağa Metehan matematik oyunu"></canvas>
+<form id="isimKutu" hidden autocomplete="off"><div>
+<label for="isim">Yeni oyuncunun adı ne?</label>
+<input id="isim" maxlength="12" spellcheck="false">
+<span><button type="button" id="isimVazgec">Vazgeç</button> <button type="submit">Başla!</button></span>
+</div></form>
+<input type="file" id="dosya" accept=".json,application/json" hidden>
+<script src="ayarlar.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>

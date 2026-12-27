@@ -1,0 +1,6 @@
+# Oyuncu yedekleri (kişisel ilerleme verisi) depoya girmez
+profile backup/
+*yedek*.json
+
+.DS_Store
+.claude/
